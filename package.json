@@ -1,9 +1,9 @@
 {
-  "name": "wedding",
+  "name": "invitation",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Сайт-приглашение на свадьбу Вани и Тоси",
+  "description": "",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",

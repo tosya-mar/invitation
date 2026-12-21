@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { wedding, coupleFull } from '../../data/wedding'
 import { useIntro } from '../../composables/useIntro'
 import IntroShell from './IntroShell.vue'
 import Skyline from '../decor/Skyline.vue'
 import DrawBridge from './DrawBridge.vue'
+import wash from '../../assets/intro-v14-ink.png'
 
 const emit = defineEmits<{ open: [] }>()
-const { stage, leaving, play } = useIntro(() => emit('open'))
+const { stage, leaving, play, finish } = useIntro(() => emit('open'))
 </script>
 
 <template>
@@ -14,20 +14,28 @@ const { stage, leaving, play } = useIntro(() => emit('open'))
     name="meet"
     :stage="stage"
     :leaving="leaving"
-    hint="Навстречу друг другу"
+    play-on-click
+    hint=""
     tap="Нажмите, чтобы свести мост"
-    @skip="emit('open')"
+    @play="play([0, 1400, 3300], 1800)"
+    @skip="finish"
   >
     <button type="button" class="meet" aria-label="Свести мост" @click="play([0, 1400, 3300], 1800)">
-      <span class="meet__title">
-        <span class="meet__names">{{ coupleFull }}</span>
-        <span class="meet__date">{{ wedding.dateShort }}</span>
-      </span>
+      <svg class="meet__wash" viewBox="0 0 400 300" aria-hidden="true">
+        <defs>
+          <radialGradient id="meet-water" cx="50%" cy="42%" r="52%">
+            <stop offset="0" stop-color="#8eb6e6" stop-opacity="0.7" />
+            <stop offset="0.55" stop-color="#b4ccee" stop-opacity="0.45" />
+            <stop offset="1" stop-color="#d7e6f8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <image class="meet__bloom" :href="wash" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid meet" />
+      </svg>
       <span class="meet__cloud meet__cloud--a" />
       <span class="meet__cloud meet__cloud--b" />
       <Skyline class="meet__city" />
       <svg class="meet__svg" viewBox="0 0 400 300" aria-hidden="true">
-        <rect x="0" y="206" width="400" height="94" class="meet__water" />
+        <ellipse class="meet__water" cx="200" cy="236" rx="172" ry="36" />
         <g class="meet__ripples">
           <line x1="30" y1="230" x2="110" y2="230" />
           <line x1="250" y1="238" x2="350" y2="238" />

@@ -7,7 +7,8 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 type Attending = '' | 'yes' | 'no' | 'maybe'
 
 const STORAGE_KEY = 'wedding:rsvp-sent'
-const ENDPOINT = `https://formsubmit.co/ajax/${wedding.rsvpEmail}`
+const ENDPOINT = 'https://api.web3forms.com/submit'
+const SUBMIT_TIMEOUT_MS = 15000
 
 const attendLabels: Record<Exclude<Attending, ''>, string> = {
   yes: 'Да, с радостью приду',
@@ -39,13 +40,11 @@ function toggleNoAlcohol(option: string) {
 }
 
 const payload = computed(() => {
-  const data: Record<string, string> = {
-    _subject: `Анкета гостя: ${form.name.trim()}`,
-    _template: 'table',
-    _captcha: 'false',
-    _honey: form.honey,
-    // Helps FormSubmit accept AJAX from GitHub Pages (needs a real site URL).
-    _url: typeof location !== 'undefined' ? location.href.split('#')[0] : 'https://tosya-mar.github.io/wedding/',
+  const data: Record<string, string | boolean> = {
+    access_key: wedding.rsvpAccessKey,
+    subject: `Анкета гостя: ${form.name.trim()}`,
+    from_name: 'Свадебная анкета',
+    botcheck: false,
     name: form.name.trim(),
     'Имя и фамилия': form.name.trim(),
     'Присутствие': form.attending ? attendLabels[form.attending] : '',
@@ -60,65 +59,40 @@ const payload = computed(() => {
 
 const mailtoHref = computed(() => {
   const lines = Object.entries(payload.value)
-    .filter(([k]) => !k.startsWith('_'))
+    .filter(([k]) => !['access_key', 'botcheck', 'from_name', 'subject'].includes(k))
     .map(([k, v]) => `${k}: ${v}`)
-  return `mailto:${wedding.rsvpEmail}?subject=${encodeURIComponent(payload.value._subject)}&body=${encodeURIComponent(lines.join('\n'))}`
+  return `mailto:${wedding.rsvpEmail}?subject=${encodeURIComponent(String(payload.value.subject))}&body=${encodeURIComponent(lines.join('\n'))}`
 })
 
 async function submitAjax(): Promise<{ ok: boolean; message: string }> {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload.value),
-  })
-  const json = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string }
-  const ok = res.ok && String(json.success) === 'true'
-  return { ok, message: json.message || `HTTP ${res.status}` }
-}
+  if (!wedding.rsvpAccessKey.trim()) {
+    return { ok: false, message: 'отправка пока не настроена' }
+  }
 
-/** Fallback when AJAX is blocked: classic FormSubmit POST via hidden iframe. */
-function submitViaIframe(): Promise<{ ok: boolean; message: string }> {
-  return new Promise((resolve) => {
-    const frameName = `rsvp_frame_${Date.now()}`
-    const iframe = document.createElement('iframe')
-    iframe.name = frameName
-    iframe.title = 'rsvp'
-    iframe.style.display = 'none'
-    document.body.appendChild(iframe)
-
-    const formEl = document.createElement('form')
-    formEl.method = 'POST'
-    formEl.action = `https://formsubmit.co/${wedding.rsvpEmail}`
-    formEl.target = frameName
-    formEl.style.display = 'none'
-
-    const data = {
-      ...payload.value,
-      _next: `${location.origin}${location.pathname}?rsvp=ok`,
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS)
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload.value),
+      signal: controller.signal,
+    })
+    const json = (await res.json().catch(() => ({}))) as {
+      success?: boolean
+      message?: string
+      body?: { message?: string }
     }
-    for (const [key, value] of Object.entries(data)) {
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = key
-      input.value = value
-      formEl.appendChild(input)
+    const message = json.body?.message || json.message || `HTTP ${res.status}`
+    return { ok: res.ok && json.success === true, message }
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') {
+      return { ok: false, message: 'Сервер не ответил вовремя' }
     }
-    document.body.appendChild(formEl)
-
-    let settled = false
-    const finish = (ok: boolean, message: string) => {
-      if (settled) return
-      settled = true
-      window.clearTimeout(timer)
-      formEl.remove()
-      iframe.remove()
-      resolve({ ok, message })
-    }
-
-    iframe.addEventListener('load', () => finish(true, 'ok'))
-    const timer = window.setTimeout(() => finish(true, 'timeout-assumed-ok'), 2500)
-    formEl.submit()
-  })
+    throw e
+  } finally {
+    window.clearTimeout(timer)
+  }
 }
 
 async function submit() {
@@ -129,20 +103,13 @@ async function submit() {
   status.value = 'sending'
   errorText.value = ''
   try {
-    let result = await submitAjax()
-    if (!result.ok) {
-      // Retry once via classic POST — more reliable before FormSubmit is activated / for CORS quirks.
-      result = await submitViaIframe()
-    }
+    const result = await submitAjax()
     if (!result.ok) throw new Error(result.message)
     status.value = 'sent'
     localStorage.setItem(STORAGE_KEY, new Date().toISOString())
   } catch (e) {
     status.value = 'error'
-    const msg = e instanceof Error ? e.message : String(e)
-    errorText.value = /activat|confirm|web server|Unable to submit/i.test(msg)
-      ? 'Нужна одноразовая активация FormSubmit на почте marikyan.tosya@mail.ru (письмо «Activate Form»). После этого анкета заработает.'
-      : msg
+    errorText.value = e instanceof Error ? e.message : String(e)
   }
 }
 
@@ -155,9 +122,29 @@ function again() {
 
 <template>
   <div id="rsvp" class="rsvp">
-    <SectionTitle kicker="RSVP" title="Анкета гостя" />
+    <svg class="rsvp__defs" aria-hidden="true">
+      <filter id="wc-rsvp" x="-25%" y="-25%" width="150%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="5" />
+        <feDisplacementMap in="SourceGraphic" scale="16" />
+        <feGaussianBlur stdDeviation="1" />
+      </filter>
+    </svg>
+    <!-- <svg class="rsvp__wash rsvp__wash--tl" viewBox="0 0 120 100" aria-hidden="true">
+      <g filter="url(#wc-rsvp)" fill="#aec0d8">
+        <ellipse cx="28" cy="32" rx="58" ry="42" opacity="0.32" />
+        <ellipse cx="42" cy="40" rx="36" ry="26" opacity="0.22" />
+      </g>
+    </svg> -->
+    <!-- <svg class="rsvp__wash rsvp__wash--br" viewBox="0 0 120 100" aria-hidden="true">
+      <g filter="url(#wc-rsvp)" fill="#a9c2b2">
+        <ellipse cx="88" cy="68" rx="54" ry="40" opacity="0.3" />
+        <ellipse cx="72" cy="58" rx="34" ry="24" opacity="0.2" />
+      </g>
+    </svg> -->
+
+    <SectionTitle title="Анкета гостя" />
     <p v-reveal class="rsvp__intro">
-      Пожалуйста, подтвердите своё присутствие до {{ wedding.rsvpDeadline }} — так нам будет проще всё
+      Пожалуйста, подтвердите своё присутствие до  <b>{{ wedding.rsvpDeadline }}</b> — так нам будет проще всё
       подготовить.
     </p>
 
@@ -168,7 +155,16 @@ function again() {
         </svg>
         <p class="rsvp__done-title">Спасибо!</p>
         <p>Ваш ответ получен. Мы очень ждём встречи!</p>
-        <button type="button" class="btn btn--ghost" @click="again">Заполнить ещё раз</button>
+        <button type="button" class="btn btn--wide rsvp__submit" @click="again">
+          <svg class="rsvp__submit-wash" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+            <g filter="url(#wc-rsvp)" fill="#e9a3ad">
+              <ellipse cx="150" cy="28" rx="138" ry="22" opacity="0.58" />
+              <ellipse cx="125" cy="26" rx="92" ry="15" opacity="0.4" />
+              <ellipse cx="185" cy="32" rx="76" ry="13" opacity="0.32" />
+            </g>
+          </svg>
+          <span class="rsvp__submit-text">Заполнить ещё раз</span>
+        </button>
       </div>
 
       <form v-else key="form" v-reveal class="rsvp__form" novalidate @submit.prevent="submit">
@@ -242,8 +238,15 @@ function again() {
 
         <input v-model="form.honey" class="rsvp__honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <button class="btn btn--wide" type="submit" :disabled="status === 'sending'">
-          {{ status === 'sending' ? 'Отправляем…' : 'Отправить' }}
+        <button class="btn btn--wide rsvp__submit" type="submit" :disabled="status === 'sending'">
+          <svg class="rsvp__submit-wash" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+            <g filter="url(#wc-rsvp)" fill="#e9a3ad">
+              <ellipse cx="150" cy="28" rx="138" ry="22" opacity="0.58" />
+              <ellipse cx="125" cy="26" rx="92" ry="15" opacity="0.4" />
+              <ellipse cx="185" cy="32" rx="76" ry="13" opacity="0.32" />
+            </g>
+          </svg>
+          <span class="rsvp__submit-text">{{ status === 'sending' ? 'Отправляем…' : 'Отправить' }}</span>
         </button>
 
         <p v-if="status === 'error'" class="rsvp__error">

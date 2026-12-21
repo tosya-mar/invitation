@@ -14,9 +14,15 @@
   box-sizing: border-box;
 }
 
+h2 {
+  color: #6e0a12;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  background: #f7f6f2;
+  overscroll-behavior-y: none;
 }
 
 html.no-scroll,
@@ -26,7 +32,9 @@ html.no-scroll body {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
+  background: #f7f6f2;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,7 +49,7 @@ button {
   color: inherit;
 }
 
-/* ---------- theme defaults (overridden in themes.css) ---------- */
+/* ---------- page defaults ---------- */
 .app {
   --page-bg: #e9e6e0;
   --backdrop: none;
@@ -89,7 +97,7 @@ button {
   --edge-repeat: no-repeat;
 
   position: relative;
-  min-height: 100vh;
+  min-height: 100svh;
   background: var(--page-bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -113,7 +121,8 @@ button {
   margin: 0 auto;
   background: var(--surface);
   box-shadow: 0 0 80px rgba(0, 0, 0, 0.18);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   padding-bottom: 0;
 }
 
@@ -185,24 +194,6 @@ button {
   transform: none;
 }
 
-.hero-in {
-  animation: hero-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-
-@keyframes hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
 /* ---------- vue transitions ---------- */
 .fade-enter-active,
 .fade-leave-active {
@@ -210,6 +201,20 @@ button {
 }
 .fade-enter-from,
 .fade-leave-to {
+  opacity: 0;
+}
+
+.intro-fade-enter-active,
+.intro-fade-leave-active {
+  transition: opacity 0.8s ease;
+}
+.intro-fade-enter-active {
+  transition: none;
+}
+.intro-fade-enter-from {
+  opacity: 1;
+}
+.intro-fade-leave-to {
   opacity: 0;
 }
 
@@ -244,11 +249,11 @@ button {
     opacity 0.22s ease;
 }
 .tick-enter-from {
-  transform: translateY(-70%);
+  transform: translateY(-40%);
   opacity: 0;
 }
 .tick-leave-to {
-  transform: translateY(70%);
+  transform: translateY(40%);
   opacity: 0;
 }
 
@@ -269,10 +274,12 @@ html.anim-off *::after {
 }
 
 @media (max-width: 520px) {
+
   .invite {
     box-shadow: none;
   }
   .sec {
     padding: 64px 22px;
   }
+
 }

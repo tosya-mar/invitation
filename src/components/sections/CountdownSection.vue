@@ -6,25 +6,24 @@ import { wedding } from '../../data/wedding'
 const { parts, isOver } = useCountdown(wedding.dateISO)
 
 const units = computed(() => [
+  { key: 'm', value: parts.value.months, label: plural(parts.value.months, ['месяц', 'месяца', 'месяцев']) },
   { key: 'd', value: parts.value.days, label: plural(parts.value.days, ['день', 'дня', 'дней']) },
   { key: 'h', value: parts.value.hours, label: plural(parts.value.hours, ['час', 'часа', 'часов']) },
   { key: 'm', value: parts.value.minutes, label: plural(parts.value.minutes, ['минута', 'минуты', 'минут']) },
   { key: 's', value: parts.value.seconds, label: plural(parts.value.seconds, ['секунда', 'секунды', 'секунд']) },
 ])
-
-const pad = (n: number) => String(n).padStart(2, '0')
 </script>
 
 <template>
-  <div class="countdown">
-    <h2 v-reveal class="countdown__title">
-      {{ isOver ? 'Мы поженились!' : 'До нашей свадьбы осталось' }}
+  <div class="countdown countdown--sheet">
+    <h2 class="countdown__title">
+      {{ isOver ? 'Мы поженились!' : 'Увидимся через...' }}
     </h2>
-    <div v-if="!isOver" v-reveal="'zoom'" class="countdown__grid" role="timer" aria-live="off">
-      <div v-for="u in units" :key="u.key" class="countdown__unit">
+    <div v-if="!isOver" class="countdown__grid" role="timer" aria-live="off">
+      <div v-for="(u, i) in units" :key="i" class="countdown__unit">
         <span class="countdown__value">
           <Transition name="tick" mode="out-in">
-            <span :key="u.value">{{ u.key === 'd' ? u.value : pad(u.value) }}</span>
+            <span :key="u.value">{{ u.value }}</span>
           </Transition>
         </span>
         <span class="countdown__label">{{ u.label }}</span>
