@@ -80,7 +80,7 @@
   margin-bottom: 44px;
 }
 .greeting__title {
-  margin: 0 0 16px;
+  margin: 28px 0 16px;
   font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 400;
@@ -363,7 +363,7 @@
   user-select: none;
 }
 .memories__cta {
-  display: inline-flex;
+  /* display: inline-flex; */
   align-items: center;
   justify-content: center;
   gap: 10px;

@@ -1,5 +1,5 @@
-import { onBeforeUnmount, ref } from 'vue'
-import { useSettings } from './useSettings'
+import { onBeforeUnmount, ref } from "vue";
+import { useSettings } from "./useSettings";
 
 /**
  * Drives an intro screen through numbered stages.
@@ -8,33 +8,35 @@ import { useSettings } from './useSettings'
  * The page under the intro stays mounted, so the fade reveals it instead of cutting to a blank screen.
  */
 export function useIntro(emitOpen: () => void) {
-  const { animations } = useSettings()
-  const stage = ref(0)
-  const leaving = ref(false)
-  const timers: number[] = []
+  const { animations } = useSettings();
+  const stage = ref(0);
+  const leaving = ref(false);
+  const timers: number[] = [];
 
   function finish() {
-    if (leaving.value) return
+    if (leaving.value) return;
     if (!animations.value) {
-      emitOpen()
-      return
+      emitOpen();
+      return;
     }
-    leaving.value = true
-    emitOpen()
+    leaving.value = true;
+    emitOpen();
   }
 
   function play(stageStarts: number[], hold = 900) {
-    if (stage.value > 0 || leaving.value || timers.length) return
+    if (stage.value > 0 || leaving.value || timers.length) return;
     if (!animations.value) {
-      emitOpen()
-      return
+      emitOpen();
+      return;
     }
-    stageStarts.forEach((t, i) => timers.push(window.setTimeout(() => (stage.value = i + 1), t)))
-    const end = stageStarts[stageStarts.length - 1] + hold
-    timers.push(window.setTimeout(finish, end))
+    stageStarts.forEach((t, i) =>
+      timers.push(window.setTimeout(() => (stage.value = i + 1), t)),
+    );
+    const end = stageStarts[stageStarts.length - 1] + hold;
+    timers.push(window.setTimeout(finish, end));
   }
 
-  onBeforeUnmount(() => timers.forEach(clearTimeout))
+  onBeforeUnmount(() => timers.forEach(clearTimeout));
 
-  return { stage, leaving, play, finish }
+  return { stage, leaving, play, finish };
 }

@@ -2,7 +2,7 @@
 .layout-meet {
   --page-bg: #f7f6f2;
   --backdrop: #f7f6f2;
-  --paper: url('../assets/linen-white.jpg');
+  --paper: url('../assets/linen-white-2.jpg');
   /* ??? */
   --intro-bg: #dfeefb;
   --intro-text: #1a2744;
@@ -69,7 +69,8 @@
 .layout-meet .sec--edge::before {
   display: none;
 }
-.layout-meet .hero--collage {
+.layout-meet .hero--collage,
+.layout-meet .hero--wash {
   padding: 0;
 }
 .layout-meet .sec--alt {
@@ -81,8 +82,48 @@
 .layout-meet .sec--finale {
   padding-bottom: 72px;
 }
+.layout-meet .sec--story {
+  padding: 72px 12px 8px;
+}
+.layout-meet .story {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.layout-meet .story__names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #16110d;
+}
+.layout-meet .story__names i {
+  font-style: normal;
+  font-size: 0.92rem;
+  color: #8d2a32;
+}
+.layout-meet .story__art {
+  width: 75%;
+  height: auto;
+  margin: 0 auto;
+  mix-blend-mode: multiply;
+}
+.layout-meet .story__quote {
+  max-width: 320px;
+  margin: 14px auto 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.28;
+  color: #16110d;
+}
 .layout-meet .sec--intro {
-  padding-top: 12px;
+  padding-top: 28px;
 }
 .layout-meet .sec-title {
   margin-bottom: 16px;
@@ -147,11 +188,15 @@
   .layout-meet .sec {
     padding: 32px 20px;
   }
-  .layout-meet .hero--collage {
+  .layout-meet .hero--collage,
+  .layout-meet .hero--wash {
     padding: 0;
   }
+  .layout-meet .sec--story {
+    /* padding-top: 64px; */
+  }
   .layout-meet .sec--intro {
-    padding-top: 8px;
+    padding-top: 24px;
   }
 
 }
@@ -428,6 +473,88 @@
   stroke: rgba(90, 118, 140, 0.32);
 }
 
+/* ---------- washed couple photo cover ---------- */
+.layout-meet .hero--wash {
+  position: relative;
+  min-height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  background: #e7d0b6;
+}
+.layout-meet .hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 42%;
+}
+.layout-meet .hero__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-height: 100svh;
+  padding: 33.5svh 8% 0 28%;
+  color: #1c2118;
+  text-align: right;
+}
+.layout-meet .hero__title {
+  margin: 0;
+  width: 100%;
+  font-weight: 700;
+  line-height: 0.96;
+  color: #16110d;
+}
+.layout-meet .hero__title span {
+  display: block;
+}
+.layout-meet .hero__title span:first-child {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.2rem, 9.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+.layout-meet .hero__title span:last-child {
+  margin-top: 2px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.95rem, 8.2vw, 2.4rem);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.layout-meet .hero__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 100%;
+  margin-top: 26px;
+}
+.layout-meet .hero__date,
+.layout-meet .hero__time {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.42rem, 5.8vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+  color: #16110d;
+}
+.layout-meet .hero__time {
+  margin-top: 3px;
+}
+.layout-meet .hero__city {
+  margin: 12px 0 0;
+  font-family: 'Cormorant SC', serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #16110d;
+}
+
 /* ---------- cream paper cover with center stain ---------- */
 .layout-meet .hero--collage {
   padding: 0;
@@ -624,7 +751,7 @@ html:not(.intro-pending):not(.anim-off) .layout-meet .kids__wash-bloom {
   align-items: center;
   gap: 12px;
   max-width: 260px;
-  margin: 28px auto 0;
+  margin: 0 auto 0;
   color: var(--meet-red);
 }
 .layout-meet .greeting__rule span {

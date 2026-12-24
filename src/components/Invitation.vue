@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import HeroSection from './sections/HeroSection.vue'
+import StorySection from './sections/StorySection.vue'
 import GreetingSection from './sections/GreetingSection.vue'
 import CalendarSection from './sections/CalendarSection.vue'
 import LocationSection from './sections/LocationSection.vue'
@@ -17,6 +18,8 @@ import FinaleSection from './sections/FinaleSection.vue'
 
     <section class="sec sec--edge sec--intro">
       <GreetingSection />
+      <StorySection />
+    <div class="greeting__rule" aria-hidden="true"><span /><i>♥</i><span /></div>
       <CalendarSection />
     </section>
 
